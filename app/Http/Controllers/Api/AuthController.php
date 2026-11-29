@@ -158,22 +158,58 @@ class AuthController extends Controller
 
     public function forgotPassword(Request $request)
     {
-        $request->validate([
-            'email' => ['required', 'email'],
-        ]);
+        // Route ini sengaja tidak memakai middleware auth:sanctum agar bisa
+        // dipakai dari halaman login. Namun jika request membawa token yang
+        // sah, email tetap dipaksa mengikuti pemilik token.
+        $user = $request->user('sanctum');
 
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        if ($user) {
+            $requestedEmail = $request->input('email');
+
+            if (
+                is_string($requestedEmail)
+                && trim($requestedEmail) !== ''
+                && strcasecmp(trim($requestedEmail), $user->email) !== 0
+            ) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email harus sesuai dengan akun yang sedang login.',
+                ], 403);
+            }
+
+            // Jangan percaya email dari body request. Selalu gunakan email
+            // milik akun yang sedang login.
+            $email = $user->email;
+        } else {
+            $request->validate([
+                'email' => ['required', 'email'],
+            ]);
+
+            $email = $request->input('email');
+        }
+
+        $status = Password::sendResetLink(['email' => $email]);
 
         if ($status === Password::RESET_LINK_SENT) {
             return response()->json([
+                'success' => true,
                 'message' => 'Tautan reset password telah dikirim ke email Anda.',
             ], 200);
         }
 
+        // Jangan bocorkan apakah email terdaftar atau tidak (anti enumerasi).
+        // Untuk pengguna yang sedang login, email pasti terdaftar, jadi
+        // kegagalan lain (misalnya throttle broker) tetap perlu diberi tahu.
+        if ($user) {
+            return response()->json([
+                'success' => false,
+                'message' => __($status),
+            ], 422);
+        }
+
         return response()->json([
-            'message' => __($status),
-        ], 422);
+            'success' => true,
+            'message' => 'Jika email tersebut terdaftar, tautan reset password telah dikirim.',
+        ], 200);
     }
 }

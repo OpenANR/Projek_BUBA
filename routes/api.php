@@ -17,9 +17,13 @@ Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:api-login')
     ->name('api.login');
 
+// Lupa password harus tetap bisa diakses tanpa token (untuk pengguna yang
+// benar-benar tidak bisa login). Jika request membawa token Sanctum yang sah,
+// controller akan mengabaikan email dari body dan memakai email pemilik token.
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
     ->middleware('throttle:6,1')
     ->name('api.password.email');
+
 /*
 |--------------------------------------------------------------------------
 | Protected Routes (Khusus yang memiliki Sanctum Token)
@@ -37,7 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Fitur Siswa (Wajib terverifikasi & punya akses kelas)
     Route::middleware(['verified', EnsureStudentClassAccess::class])->prefix('siswa')->name('api.siswa.')->group(function () {
-        
+
         // 1. Kelas & Kategori
         Route::get('/kelas', [KelasController::class, 'pilihKelas']);
         Route::get('/kategori/{kelas_id}', [CategoryController::class, 'pilihKategori']);
