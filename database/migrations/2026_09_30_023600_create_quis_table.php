@@ -21,7 +21,7 @@ return new class extends Migration
                 ->constrained('kategoris')
                 ->cascadeOnDelete();
 
-            $table->text('pertanyaan');
+            $table->string('pertanyaan', 50);
 
             $table->json('gambar')->nullable();
 
@@ -31,10 +31,10 @@ return new class extends Migration
             $table->string('audio_pilihan_c')->nullable();
             $table->string('audio_pilihan_d')->nullable();
 
-            $table->string('pilihan_a');
-            $table->string('pilihan_b');
-            $table->string('pilihan_c');
-            $table->string('pilihan_d');
+            $table->string('pilihan_a', 20);
+            $table->string('pilihan_b', 20);
+            $table->string('pilihan_c', 20);
+            $table->string('pilihan_d', 20);
 
             $table->enum('jawaban', ['A', 'B', 'C', 'D']);
 

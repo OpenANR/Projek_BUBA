@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('kategoris', function (Blueprint $table) {
             $table->id();
-            $table->char('nama_kategori', 30);
+            $table->string('nama_kategori', 30);
             $table->text('deskripsi');
             $table->string('slug')->unique();
             $table->foreignId('kelas_id')->constrained('kelas');
